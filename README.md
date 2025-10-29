@@ -1,4 +1,4 @@
-# 🧠 Smart To-Do List  
+# 🧠 To-Do List  
 
 A modern and intelligent **To-Do List Web Application** built using **HTML, CSS, and JavaScript**.  
 It helps users manage daily tasks efficiently with features like **dark mode**, **smart suggestions**, **task prioritization**, **reminders**, and **progress tracking** — all in a beautiful, responsive interface.
