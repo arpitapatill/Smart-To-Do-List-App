@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart To-Do List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #333; transition: background 0.3s, color 0.3s; }
+        body.dark { background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); color: #ecf0f1; }
+        .container { max-width: 700px; margin: auto; background: rgba(255, 255, 255, 0.9); padding: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: all 0.3s; }
+        body.dark .container { background: rgba(44, 62, 80, 0.9); }
+        h1 { text-align: center; color: #667eea; margin-bottom: 20px; }
+        body.dark h1 { color: #ecf0f1; }
+        .toggle { text-align: center; margin-bottom: 20px; }
+        .toggle button { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; transition: background 0.3s; }
+        .toggle button:hover { background: #5a67d8; }
+        body.dark .toggle button { background: #34495e; }
+        body.dark .toggle button:hover { background: #2c3e50; }
+        .progress { margin: 20px 0; }
+        .progress-bar { width: 100%; height: 20px; background: #e0e0e0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #ff6b6b, #4ecdc4); transition: width 0.5s; }
+        .reminders { background: #ffeaa7; padding: 10px; border-radius: 10px; margin: 10px 0; display: none; }
+        body.dark .reminders { background: #f39c12; color: #2c3e50; }
+        .suggestion { background: linear-gradient(90deg, #a8edea, #fed6e3); padding: 15px; border-radius: 10px; margin: 10px 0; text-align: center; font-weight: bold; animation: pulse 2s infinite; }
+        body.dark .suggestion { background: linear-gradient(90deg, #34495e, #2c3e50); }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        .task { display: flex; justify-content: space-between; align-items: center; padding: 15px; margin: 10px 0; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: all 0.3s; opacity: 0; animation: fadeIn 0.5s forwards; }
+        .task.high { border-left: 5px solid #ff6b6b; background: rgba(255, 107, 107, 0.1); }
+        .task.medium { border-left: 5px solid #ffa726; background: rgba(255, 167, 38, 0.1); }
+        .task.low { border-left: 5px solid #66bb6a; background: rgba(102, 187, 106, 0.1); }
+        .task.completed { opacity: 0.6; text-decoration: line-through; }
+        body.dark .task { box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .task-content { flex-grow: 1; }
+        .task-buttons { display: flex; gap: 5px; }
+        button { background: #667eea; color: white; border: none; padding: 8px 12px; border-radius: 20px; cursor: pointer; transition: all 0.3s; }
+        button:hover { background: #5a67d8; transform: scale(1.05); }
+        button.complete { background: #4ecdc4; }
+        button.complete:hover { background: #45b7aa; }
+        button.delete { background: #ff6b6b; }
+        button.delete:hover { background: #e55a5a; }
+        .add-form { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+        .add-form input, .add-form select { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 10px; }
+        body.dark .add-form input, body.dark .add-form select { background: #34495e; color: #ecf0f1; border-color: #5a67d8; }
+        .confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; display: none; }
+        .confetti-piece { position: absolute; width: 10px; height: 10px; background: #ffd700; animation: fall 3s linear infinite; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-list-check"></i> Smart To-Do List</h1>
+        <div class="toggle">
+            <button onclick="toggleDarkMode()"><i class="fas fa-moon"></i> Toggle Dark Mode</button>
+        </div>
+        <div class="progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="progressText">0% Complete</p>
+        </div>
+        <div class="reminders" id="reminders"></div>
+        <div class="suggestion" id="suggestion">Loading smart suggestion...</div>
+        <h2><i class="fas fa-plus"></i> Add Task</h2>
+        <div class="add-form">
+            <input type="text" id="title" placeholder="Task title">
+            <input type="text" id="description" placeholder="Description">
+            <select id="priority">
+                <option value="low">Low Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="high">High Priority</option>
+            </select>
+            <input type="date" id="dueDate">
+            <button onclick="addTask()"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <h2><i class="fas fa-tasks"></i> Your Tasks</h2>
+        <div id="taskList"></div>
+    </div>
+    <div class="confetti" id="confetti"></div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let isDark = localStorage.getItem('darkMode') === 'true';
+        if (isDark) document.body.classList.add('dark');
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            updateProgress();
+        }
+
+        function toggleDarkMode() {
+            isDark = !isDark;
+            document.body.classList.toggle('dark', isDark);
+            localStorage.setItem('darkMode', isDark);
+        }
+
+        function updateProgress() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const percent = total ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progressFill').style.width = `${percent}%`;
+            document.getElementById('progressText').textContent = `${percent}% Complete`;
+            if (percent === 100 && total > 0) showConfetti();
+        }
+
+        function showConfetti() {
+            const confetti = document.getElementById('confetti');
+            confetti.style.display = 'block';
+            for (let i = 0; i < 50; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.animationDelay = Math.random() * 3 + 's';
+                confetti.appendChild(piece);
+            }
+            setTimeout(() => { confetti.style.display = 'none'; confetti.innerHTML = ''; }, 3000);
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            tasks.sort((a, b) => ['high', 'medium', 'low'].indexOf(a.priority) - ['high', 'medium', 'low'].indexOf(b.priority));
+            tasks.forEach((task, index) => {
+                const div = document.createElement('div');
+                div.className = `task ${task.priority} ${task.completed ? 'completed' : ''}`;
+                div.innerHTML = `
+                    <div class="task-content">
+                        <strong>${task.title}</strong> <span style="font-size: 0.8em;">(${task.priority}) ${task.dueDate ? `Due: ${task.dueDate}` : ''}</span>
+                        <p>${task.description}</p>
+                    </div>
+                    <div class="task-buttons">
+                        <button class="complete" onclick="toggleComplete(${index})"><i class="fas fa-check"></i></button>
+                        <button onclick="editTask(${index})"><i class="fas fa-edit"></i></button>
+                        <button class="delete" onclick="deleteTask(${index})"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+            updateSuggestion();
+            updateProgress();
+        }
+
+        function addTask() {
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const priority = document.getElementById('priority').value;
+            const dueDate = document.getElementById('dueDate').value;
+            if (title) {
+                tasks.push({ title, description, priority, dueDate, completed: false });
+                saveTasks();
+                renderTasks();
+                document.getElementById('title').value = '';
+                document.getElementById('description').value = '';
+                document.getElementById('dueDate').value = '';
+            }
+        }
+
+        function toggleComplete(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        }
+
+        function editTask(index) {
+            const task = tasks[index];
+            document.getElementById('title').value = task.title;
+            document.getElementById('description').value = task.description;
+            document.getElementById('priority').value = task.priority;
+            document.getElementById('dueDate').value = task.dueDate;
+            deleteTask(index);
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        }
+
+        function updateSuggestion() {
+            const incomplete = tasks.filter(t => !t.completed);
+            if (!incomplete.length) {
+                document.getElementById('suggestion').innerHTML = '<i class="fas fa-trophy"></i> All tasks done! You\'re a productivity superstar! 🎉';
+                return;
+            }
+            const now = new Date();
+            const suggestion = incomplete.reduce((best, task) => {
+                const bestUrgency = getUrgency(best, now);
+                const taskUrgency = getUrgency(task, now);
+                return taskUrgency < bestUrgency ? task : best;
+            });
+            document.getElementById('suggestion').innerHTML = `<i class="fas fa-lightbulb"></i> Smart suggestion: Tackle "${suggestion.title}" (Priority: ${suggestion.priority}) – You've got this!`;
+        }
+
+        function getUrgency(task, now) {
+            const priorityScore = { high: 0, medium: 1, low: 2 };
+            const due = task.dueDate ? new Date(task.dueDate) : new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+            const daysUntilDue = (due - now) / (1000 * 60 * 60 * 24);
+            return priorityScore[task.priority] * 100 + Math.max(0, -daysUntilDue);
+        }
+
+        function checkReminders() {
+            const now = new Date();
+            const overdue = tasks.filter(t => t.dueDate && new Date(t.dueDate) < now && !t.completed);
+            const reminders = document.getElementById('reminders');
+            if (overdue.length) {
+                reminders.style.display = 'block';
+                reminders.innerHTML = '<h3><i class="fas fa-exclamation-triangle"></i> Overdue Tasks:</h3>' + overdue.map(t => `<p>${t.title} (was due ${t.dueDate})</p>`).join('');
+            } else {
+                reminders.style.display = 'none';
+            }
+        }
+
+        window.onload = () => {
+            renderTasks();
+            checkReminders();
+        };
+    </script>
+</body>
+</html>
